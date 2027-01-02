@@ -37,7 +37,7 @@ readonly PROBE_DEADLINE=15
 mysql_service_available() {
     (
         # shellcheck disable=SC2034  # bashio reads LOG_FD, shellcheck cannot see it
-        exec {LOG_FD}>/dev/null
+        exec {LOG_FD}> /dev/null
         bashio::services.available "mysql"
     ) > /dev/null 2>&1
 }
@@ -55,11 +55,11 @@ mariadb_reachable() {
     probe_error=$(
         timeout "${PROBE_DEADLINE}" \
             mariadb \
-                -u "${username}" -p"${password}" \
-                -h "${host}" -P "${port}" \
-                --connect-timeout="${PROBE_CONNECT_TIMEOUT}" \
-                --skip-ssl \
-                -e "SELECT 1;" 2>&1 > /dev/null
+            -u "${username}" -p"${password}" \
+            -h "${host}" -P "${port}" \
+            --connect-timeout="${PROBE_CONNECT_TIMEOUT}" \
+            --skip-ssl \
+            -e "SELECT 1;" 2>&1 > /dev/null
     ) || status=$?
 
     # 124 comes from GNU timeout, 143 is the SIGTERM the BusyBox one sends.
@@ -72,7 +72,7 @@ mariadb_reachable() {
 }
 
 if ! bashio::fs.file_exists "/data/config.secret.inc.php"; then
-    cat > /data/config.secret.inc.php <<EOT
+    cat > /data/config.secret.inc.php << EOT
 <?php
 \$cfg['blowfish_secret'] = '$(tr -dc 'a-zA-Z0-9~!@#$%^&*_()+}{?></";.,[]=-' < /dev/urandom | fold -w 32 | head -n 1)';
 EOT
@@ -113,7 +113,7 @@ if ! mariadb_reachable; then
     done
 fi
 
-database=$(\
+database=$(
     mariadb \
         -u "${username}" -p"${password}" \
         -h "${host}" -P "${port}" \
@@ -128,5 +128,5 @@ if ! bashio::var.has_value "${database}"; then
         -u "${username}" -p"${password}" \
         -h "${host}" -P "${port}" \
         --skip-ssl \
-            < /var/www/phpmyadmin/sql/create_tables.sql
+        < /var/www/phpmyadmin/sql/create_tables.sql
 fi
